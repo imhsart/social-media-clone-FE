@@ -12,7 +12,7 @@ import LoginPage from "./pages/LoginPage"
 import { Toaster } from "react-hot-toast"
 import { fetchCurrentUser } from "./redux/slices/UserSlice"
 import { useDispatch } from "react-redux"
-import ViewPosts from "./components/ViewPosts"
+import ViewPosts from "./pages/ViewPosts"
 
 const App = () => {
   const dispatch = useDispatch()

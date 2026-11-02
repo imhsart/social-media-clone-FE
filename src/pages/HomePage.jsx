@@ -1,6 +1,6 @@
 const HomePage = () => {
   return (
-    <div>
+    <div className="text-cream">
       Home page
     </div>
   )
