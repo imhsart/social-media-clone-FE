@@ -1,5 +1,5 @@
 import { useSelector, useDispatch } from "react-redux"
-import { Pencil, Lock } from "lucide-react"
+import { Pencil, Lock, Grid3X3 } from "lucide-react"
 import axios from "axios"
 import toast from "react-hot-toast"
 import { updateDp } from "../redux/slices/UserSlice"
@@ -165,18 +165,15 @@ const ProfilePage = () => {
 
       {/* Posts */}
       <div className="mt-8 border-t border-line px-4 md:px-8">
-        <div className="flex gap-6 -mb-px">
-          <button className="relative py-3 text-sm font-medium cursor-pointer text-accent">
+        <div className="flex -mb-px">
+          <div className="relative flex items-center gap-2 py-3 text-sm font-medium text-accent">
+            <Grid3X3 size={16} />
             Posts
             <span className="absolute left-0 -bottom-px h-[2px] w-full bg-accent rounded-full" />
-          </button>
-          <button className="py-3 text-sm font-medium text-text-secondary cursor-pointer hover:text-text-primary transition-colors">
-            Saved
-          </button>
+          </div>
         </div>
-        {/* to remove saved from here and make a separate section in profile button dropdown, also add icons next to posts */}
         <div className="py-6">
-          <ProfilePosts />
+          <ProfilePosts userId={userData.userId} />
         </div>
       </div>
       {showEditModal && (

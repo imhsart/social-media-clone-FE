@@ -1,12 +1,104 @@
+import { useRef } from "react"
+import { useDispatch } from "react-redux"
+import { Heart, MessageCircle, Bookmark } from "lucide-react"
+import axios from "axios"
+import toast from "react-hot-toast"
 import defaultDp from "../assets/default_profile_picture.png"
 import DefaultPost from "../assets/default_post.png"
 import PostMenu from "./PostMenu"
+import { postUpdated } from "../redux/slices/PostsSlice"
+import { viewedPostUpdated } from "../redux/slices/viewedProfileSlice"
+const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 const getPoster = (url) => url?.replace(/\.[^./]+$/, ".jpg")
 
-const PostCard = ({ post, ref }) => {
+const formatCount = (n=0) => {
+  if(n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`
+  if(n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, "")}K`
+  return String(n)
+}
+
+const renderCaption = (caption) => {
+  return caption.split(/(#\w+)/g).map((part, i) => 
+    i % 2 === 1
+      ? <span key={i} className="text-accent">{part}</span>
+      : part
+  )
+}
+
+const ActionButton = ({ icon: Icon, label, count, active = false, activeClass = "", onClick}) => {
+  return <button 
+    onClick={onClick}
+    aria-label={label}
+    aria-pressed={active}
+    className={`flex cursor-pointer items-center gap-1.5 text-sm transition-colors hover:text-text-primary ${
+      active ? activeClass : "text-text-secondary"
+    }`}
+  >
+    <Icon size={20} strokeWidth={1.75} fill={active ? "currentColor": "none"} />
+    {count !== undefined && <span className="tabular-nums">{formatCount(count)}</span>}
+  </button>
+}
+
+const PostCard = ({ post, ref, onCommentClick, isMenuOpen = false, onMenuOpenChange }) => {
+  const dispatch = useDispatch()
   const { authorId: author, media } = post
   const isVideo = media?.resourceType === "video"
+  const hasMedia = Boolean(media?.url)
+
+  //to allow one in-flight request at a time
+  const isPending = useRef(false)
+
+  //update self's post or other user posts data, depending on isOwnPost flag
+  const syncPost = (next) => {
+    dispatch(post.isOwnPost ? postUpdated(next) : viewedPostUpdated(next))
+  }
+
+  async function handleLike(){
+    if(isPending.current) return
+    isPending.current = true
+
+    const nextLiked = !post.isLikedBySelf
+    //optimistic update
+    syncPost({
+      ...post,
+      isLikedBySelf: nextLiked,
+      likesCount: Math.max(post.likesCount + (nextLiked ? 1 : -1), 0)
+    })
+    try{
+      const response = await axios.post(`${backendUrl}/post/${post._id}/like`, {}, {withCredentials: true})
+      const { likesCount, isLikedBySelf } = response.data.data
+      syncPost({ ...post, likesCount, isLikedBySelf })
+      toast.success(response.data.message)
+    }
+    catch(error){
+      syncPost(post)
+      toast.error(error?.response?.data?.message || "Couldn't update likes.", { id: "like-error"})
+    }
+    finally{
+      isPending.current = false
+    }
+  }
+
+  async function handleSave(){
+    if(isPending.current) return
+    isPending.current = true
+
+    syncPost({ ...post, isSavedBySelf: !post.isSavedBySelf })
+    try{
+      const response = await axios.post(`${backendUrl}/post/${post._id}/save`, {}, {withCredentials: true})
+      syncPost({ ...post, isSavedBySelf: response.data.data.isSavedBySelf })
+      toast.success(response.data.message)
+    }
+    catch(error){
+      syncPost(error)
+      toast.error(error?.response?.data?.message || "Couldn't update saved posts.", { id: "save-error" })
+    }
+    finally{
+      isPending.current = false
+    }
+  }
+
 
   return (
     <article
@@ -22,34 +114,72 @@ const PostCard = ({ post, ref }) => {
         <span className="text-sm font-medium text-text-primary">{author.username}</span>
         { post.isOwnPost && (
           <div className="ml-auto text-text-secondary">
-            <PostMenu post={post} /> 
+            <PostMenu post={post} isOpen={isMenuOpen} onOpenChange={onMenuOpenChange} /> 
           </div>
         )}
       </header>
 
-      <div className="aspect-square bg-bg">
-      {isVideo ? (
-        <video
-          src={media.url}
-          poster={getPoster(media.url)}
-          controls
-          playsInline
-          preload="none"
-          className="h-full w-full bg-black object-contain"
-        />
-      ) : (
-        <img 
-        src={post.media?.url || DefaultPost}
-        alt="post"
-        className="h-full w-full object-cover"
-        />
+      {hasMedia ? (
+        <div className="aspect-square bg-bg">
+          {isVideo ? (
+            <video
+            src={media.url}
+            poster={getPoster(media.url)}
+            controls
+            playsInline
+            preload="none"
+            className="h-full w-full bg-black object-contain"
+            />
+          ) : (
+            <img 
+            src={post.media?.url || DefaultPost}
+            alt="post"
+            className="h-full w-full object-cover"
+            />
+          )}
+        </div>
+      ) : post.caption && (
+        <p className="whitespace-pre-wrap break-words px-4 pb-4 pt-1 text-base text-text-primary">
+          {renderCaption(post.caption)}
+          {post.isEdited && <span className="ml-2 text-xs text-text-secondary">(edited)</span>}
+        </p>
       )}
-      </div>
+      <footer className="px-4 pb-4 pt-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-5">
+            <ActionButton
+              icon={Heart}
+              label={post.isLikedBySelf ? "Unlike post" : "Like post"}
+              count={post.likesCount}
+              active={post.isLikedBySelf}
+              activeClass="text-accent"
+              onClick={handleLike}
+              />
+            <ActionButton
+              icon={MessageCircle}
+              label="View comments"
+              count={post.commentsCount}
+              onClick={() => onCommentClick?.(post)}
+              />
+          </div>
+          <ActionButton
+            icon={Bookmark}
+            label={post.isSavedBySelf ? "Remove from saved" : "Save post"}
+            active={post.isSavedBySelf}
+            activeClass="text-cream"
+            onClick={handleSave}
+          />
+        </div>
+        {hasMedia && post.caption && (
+          <p className="mt-3 whitespace-pre-wrap break-words text-sm text-text-primary/90">
+            <span className="mr-2 font-semibold text-text-primary">{author.username}</span>
+            {renderCaption(post.caption)}
+            {post.isEdited && <span className="ml-2 text-xs text-text-secondary">(edited)</span>}
+          </p>
+        )}
+      </footer>
     </article>
   )
 }
 
 export default PostCard
-
-
-//ROUGH INDIVIDUAL POST CARD IN POSTS FEED
