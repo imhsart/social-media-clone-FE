@@ -34,6 +34,7 @@ const App = () => {
           <Route element={<HomeLayout />}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/user/:userId" element={<ProfilePage />} />
             <Route path="/user/:userId/posts/:postId" element={<ViewPosts />} />
           </Route>
           <Route path="/complete-profile" element={<CompleteProfile />} />

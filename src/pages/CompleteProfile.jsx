@@ -87,7 +87,7 @@ const CompleteProfile = () => {
         }
         catch(error){
           console.log(error)
-          toast.error(error.response?.data?.message || "Profile saved, but image upload failed. You can add it later from settings.")
+          toast.error(error?.response?.data?.message || "Profile saved, but image upload failed. You can add it later from settings.")
         }
       }
 
@@ -100,7 +100,7 @@ const CompleteProfile = () => {
     }
     catch(error){
       console.log(error)
-      toast.error(error.response?.data?.message || "Failed to update profile data. Please try again.")
+      toast.error(error?.response?.data?.message || "Failed to update profile data. Please try again.")
     }
     finally{
       setIsSubmitting(false)

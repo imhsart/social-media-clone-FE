@@ -2,19 +2,63 @@ import { useSelector, useDispatch } from "react-redux"
 import { Pencil, Lock, Grid3X3 } from "lucide-react"
 import axios from "axios"
 import toast from "react-hot-toast"
-import { updateDp } from "../redux/slices/UserSlice"
+import { updateDp, updateProfile } from "../redux/slices/UserSlice"
 import defaultDp from "../assets/default_profile_picture.png"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import EditProfile from "../components/EditProfile"
 import ProfilePosts from "../components/ProfilePosts"
+import { useParams } from "react-router-dom"
+import LoadingSpinner from "../components/LoadingSpinner"
+import { clearViewedProfile } from "../redux/slices/viewedProfileSlice"
 const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 const ProfilePage = () => {
-  const { data: userData } = useSelector(state => state.user)
+  const { data: me } = useSelector(state => state.user)
   const dispatch = useDispatch()
   const [showEditModal, setShowEditModal] = useState(false)
   const [isImageUploading, setIsImageUploading] = useState(false)
   const [imgPreview, setImgPreview] = useState(null)
+  const { userId: paramId } = useParams()
+  const isOwn = !paramId || paramId === me.userId
+  const profileId = isOwn ? me.userId : paramId
+
+  const [other, setOther] = useState({ data: null, status: "idle", error: null })
+  const [isFollowPending, setIsFollowPending] = useState(false)
+
+  useEffect(() => {
+    if(isOwn) return
+    const controller = new AbortController()
+
+    async function loadProfile(){
+      setOther({ data: null, status: "loading", error: null })
+      try{
+        const res = await axios.get(`${backendUrl}/auth/${paramId}`, {
+          withCredentials: true,
+          signal: controller.signal
+        })
+        setOther({ data: res.data.data, status: "succeeded", error: null})
+      }
+      catch(error){
+        if(axios.isCancel(error)) return
+        setOther({ data: null, status: "failed", error: error?.response?.data?.message || "Failed to load profile." })
+      }
+    }
+    loadProfile()
+    
+    return () => controller.abort()
+  }, [isOwn, paramId])  
+
+  const userData = isOwn ? me : other.data
+
+  if(!isOwn && (other.status !== "succeeded" || other.data?._id !== paramId)){
+    return (
+      <div className="flex min-h-screen items-center justify-center text-text-secondary">
+        {other.status === "failed" ? <p className="text-sm">{other.error}</p> : <LoadingSpinner size="lg" className="text-accent" />}
+      </div>
+    )
+  }
+
+  const fullName = [userData.firstName, userData.lastName].filter(Boolean).join(" ")
 
   const stats = [
     { label: "Posts", value: userData.postCount },
@@ -28,6 +72,32 @@ const ProfilePage = () => {
       month: "long",
       year: "numeric"
     })
+  }
+
+  async function handleFollowToggle() {
+    if(isFollowPending) return
+    setIsFollowPending(true)
+    const wasFollowing = other.data.isFollowedByMe
+    try{
+      const response = wasFollowing 
+        ? await axios.delete(`${backendUrl}/auth/${paramId}/unfollow`, { withCredentials: true })
+        : await axios.post(`${backendUrl}/auth/${paramId}/follow`, {}, {withCredentials: true})
+      
+      toast.success(response.data.message)
+      const delta = wasFollowing ? -1 : 1
+      dispatch(clearViewedProfile())
+      dispatch(updateProfile({ followingCount: me.followingCount + delta }))
+      setOther(o => ({
+        ...o,
+        data: { ...o.data, isFollowedByMe: !wasFollowing, followersCount: o.data.followersCount + delta}
+      }))
+    }
+    catch(error){
+      toast.error(error?.response?.data?.message || "Couldn't update follow status.")
+    }
+    finally{
+      setIsFollowPending(false)
+    }
   }
 
   async function handleImageUpdate(e){
@@ -48,7 +118,8 @@ const ProfilePage = () => {
     if(imgPreview){
       URL.revokeObjectURL(imgPreview)
     }
-    setImgPreview(URL.createObjectURL(file))
+    const previewUrl = URL.createObjectURL(file)
+    setImgPreview(previewUrl)
     const imageData = new FormData()
     imageData.append("file", file)
     e.target.value=""
@@ -58,13 +129,15 @@ const ProfilePage = () => {
       if(response.data.success){
         toast.success(response.data.message)
         dispatch(updateDp(response.data.data))
-        URL.revokeObjectURL(imgPreview)
+        URL.revokeObjectURL(previewUrl)
         setImgPreview(null)
       }
     }
     catch(error){
       console.log(error)
-      toast.error(error.response.data.message || "Failed to update the profile picture. Please try again.")
+      URL.revokeObjectURL(previewUrl)
+      setImgPreview(null)
+      toast.error(error?.response?.data?.message || "Failed to update the profile picture. Please try again.")
     }
     finally{
       setIsImageUploading(false)
@@ -88,35 +161,48 @@ const ProfilePage = () => {
             alt="profile-picture"
             className="relative h-24 w-24 md:h-32 md:w-32 object-cover rounded-full ring-4 ring-bg shrink-0"
           />
-        <label
-          htmlFor="update-image"
-          aria-disabled={isImageUploading}
-          className={`absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full bg-accent text-cream cursor-pointer transition-colors ring-2 ring-bg ${
-            isImageUploading ? "opacity-50 cursor-not-allowed pointer-events-none" : "cursor-pointer hover:bg-accent-soft"
-          }`}
-        >
-          <Pencil size={14} strokeWidth={2} />
-        </label>
-        <input 
-          type="file"
-          id="update-image"
-          accept="image/*"
-          className="hidden"
-          onChange={handleImageUpdate}
-          disabled={isImageUploading}
-        />
+          {isOwn && (
+            <label
+              htmlFor="update-image"
+              aria-disabled={isImageUploading}
+              className={`absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full bg-accent text-cream cursor-pointer transition-colors ring-2 ring-bg ${
+                isImageUploading ? "opacity-50 cursor-not-allowed pointer-events-none" : "cursor-pointer hover:bg-accent-soft"
+              }`}
+            >
+              <Pencil size={14} strokeWidth={2} />
+              <input 
+                type="file"
+                id="update-image"
+                accept="image/*"
+                className="hidden"
+                onChange={handleImageUpdate}
+                disabled={isImageUploading}
+                />
+            </label>
+          )}
         </div>
-        <button
-          onClick={() => setShowEditModal(true)}
-          className="mt-4 md:mt-0 mb-1 md:mb-4 rounded-full border border-accent px-5 py-2 text-sm font-medium text-accent hover:bg-accent-soft cursor-pointer hover:text-cream transition-colors"
-        >
-          Edit profile
-        </button>
+        {isOwn ? (
+          <button
+            onClick={() => setShowEditModal(true)}
+            className="mt-4 md:mt-0 mb-1 md:mb-4 rounded-full border border-accent px-5 py-2 text-sm font-medium text-accent hover:bg-accent-soft cursor-pointer hover:text-cream transition-colors"
+          >
+            Edit profile
+          </button>
+        ) : (
+          <button
+            onClick={handleFollowToggle}
+            disabled={isFollowPending}
+            className={`mt-4 md:mt-0 mb-1 md:mb-4 rounded-full px-5 py-2 text-sm font-medium cursor-pointer transition-colors disabled:opacity-60 ${userData.isFollowedByMe ? "border border-accent text-accent hover:bg-accent-soft hover:text-cream" : "bg-accent text-cream hover:bg-accent-soft"}`}
+          >
+            {userData.isFollowedByMe ? "Following" : "Follow"}
+          </button>
+        )}
+        
       </div>
 
       <div className="px-4 md:px-8 mt-3">
         <h1 className="text-lg md:text-xl font-semibold text-text-primary">
-          {userData?.firstName + " " + userData?.lastName || "Your Name"}
+          {fullName || userData.username}
         </h1>
         <div className="flex items-center justify-between">
           <p className="text-sm text-text-secondary">
@@ -158,7 +244,7 @@ const ProfilePage = () => {
             Bio
           </h2>
           <p className="text-sm md:text-base text-text-primary/90">
-            {userData?.bio || "Add a short bio to tell people about yourself."}
+            {userData?.bio || (isOwn ? "Add a short bio to tell people about yourself." : "")}
           </p>
         </div>
       </div>
@@ -173,7 +259,7 @@ const ProfilePage = () => {
           </div>
         </div>
         <div className="py-6">
-          <ProfilePosts userId={userData.userId} />
+          <ProfilePosts key={`${profileId}-${userData.isFollowedByMe}`} userId={profileId} />
         </div>
       </div>
       {showEditModal && (

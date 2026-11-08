@@ -4,11 +4,14 @@ import { ArrowLeft } from "lucide-react"
 import LoadingSpinner from "../components/LoadingSpinner"
 import PostCard from "../components/PostCard"
 import usePostsSource from "../hooks/usePostsSource"
+import { useSelector } from "react-redux"
 
 
 const ViewPosts = () => {
   const { userId, postId } = useParams()
   const navigate = useNavigate()
+  const myId = useSelector(state => state.user.data.userId)
+  const isOwn = myId === userId
   const { items, page, hasMore, status, error, isPrivate, load } = usePostsSource(userId)
   const targetRef = useRef(null)
   const hasScrolled = useRef(false)
@@ -58,8 +61,12 @@ const ViewPosts = () => {
   }, [canLoadMore, page, load])
 
   const goBack = () => {
-    if(window.history.state?.idx > 0) navigate(-1)
-    else navigate("/profile")
+    if(isOwn){
+      navigate("/profile")
+    }
+    else{
+      navigate(`/user/${userId}`)
+    }
   }
 
   return (

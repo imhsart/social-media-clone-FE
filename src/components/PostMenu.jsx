@@ -6,40 +6,10 @@ import { updateProfile } from "../redux/slices/UserSlice"
 import { postUpdated, postDeleted } from "../redux/slices/PostsSlice"
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import LoadingSpinner from "./LoadingSpinner"
-import { createPortal } from "react-dom"
+import Modal from "./Modal"
 const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 const CAPTION_LIMIT = 250
-
-//rendering in a portal so the card's overflow style can't clip it
-const Modal = ({ title, onClose, locked, children }) => {
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if(e.key === "Escape" && !locked) onClose()
-    }
-    document.addEventListener("keydown", onKey)
-    return () => document.removeEventListener("keydown", onKey)
-  }, [onClose, locked])
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-bg/80 px-4 backdrop-blur-sm"
-      onMouseDown={() => !locked && onClose()}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-line bg-surface p-5 font-mono text-text-primary"
-      >
-        {children}
-      </div>
-    </div>,
-    document.body
-  )
-}
 
 const EditPostModal = ({ post, onClose }) => {
   const dispatch = useDispatch()

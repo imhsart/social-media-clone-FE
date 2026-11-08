@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import { useDispatch } from "react-redux"
 import { Heart, MessageCircle, Bookmark } from "lucide-react"
 import axios from "axios"
@@ -6,6 +6,7 @@ import toast from "react-hot-toast"
 import defaultDp from "../assets/default_profile_picture.png"
 import DefaultPost from "../assets/default_post.png"
 import PostMenu from "./PostMenu"
+import LikesModal from "./LikesModal"
 import { postUpdated } from "../redux/slices/PostsSlice"
 import { viewedPostUpdated } from "../redux/slices/viewedProfileSlice"
 const backendUrl = import.meta.env.VITE_BACKEND_URL
@@ -26,22 +27,33 @@ const renderCaption = (caption) => {
   )
 }
 
-const ActionButton = ({ icon: Icon, label, count, active = false, activeClass = "", onClick}) => {
-  return <button 
-    onClick={onClick}
-    aria-label={label}
-    aria-pressed={active}
-    className={`flex cursor-pointer items-center gap-1.5 text-sm transition-colors hover:text-text-primary ${
-      active ? activeClass : "text-text-secondary"
-    }`}
-  >
-    <Icon size={20} strokeWidth={1.75} fill={active ? "currentColor": "none"} />
-    {count !== undefined && <span className="tabular-nums">{formatCount(count)}</span>}
-  </button>
+const ActionButton = ({ icon: Icon, label, count, active = false, activeClass = "", onClick, onCountClick }) => {
+  return (
+    <div className={`flex items-center gap-1.5 text-sm ${active ? activeClass : "text-text-secondary"}`}> 
+      <button 
+        onClick={onClick}
+        aria-label={label}
+        aria-pressed={active}
+        className="cursor-pointer transition-colors hover:text-text-primary"
+      >
+        <Icon size={20} strokeWidth={1.75} fill={active ? "currentColor": "none"} />
+      </button>
+
+    {count > 0 && (
+      <button
+        onClick={onCountClick ?? onClick}
+        className="cursor-pointer tabular-nums transition-colors hover:text-text-primary"
+      >
+        {formatCount(count)}
+      </button>
+    )}
+   </div>
+  )
 }
 
 const PostCard = ({ post, ref, onCommentClick, isMenuOpen = false, onMenuOpenChange }) => {
   const dispatch = useDispatch()
+  const [showLikes, setShowLikes] = useState(false)
   const { authorId: author, media } = post
   const isVideo = media?.resourceType === "video"
   const hasMedia = Boolean(media?.url)
@@ -91,7 +103,7 @@ const PostCard = ({ post, ref, onCommentClick, isMenuOpen = false, onMenuOpenCha
       toast.success(response.data.message)
     }
     catch(error){
-      syncPost(error)
+      syncPost(post)
       toast.error(error?.response?.data?.message || "Couldn't update saved posts.", { id: "save-error" })
     }
     finally{
@@ -154,6 +166,7 @@ const PostCard = ({ post, ref, onCommentClick, isMenuOpen = false, onMenuOpenCha
               active={post.isLikedBySelf}
               activeClass="text-accent"
               onClick={handleLike}
+              onCountClick={() => post.likesCount > 0 && setShowLikes(true)}
               />
             <ActionButton
               icon={MessageCircle}
@@ -178,6 +191,7 @@ const PostCard = ({ post, ref, onCommentClick, isMenuOpen = false, onMenuOpenCha
           </p>
         )}
       </footer>
+      {showLikes && <LikesModal postId={post._id} onClose={() => setShowLikes(false)} />}
     </article>
   )
 }

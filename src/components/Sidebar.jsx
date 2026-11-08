@@ -38,7 +38,7 @@ const Sidebar = () => {
     }
     catch(error){
       console.log(error)
-      toast.error(error.response.data.message || "Failed to log out.")
+      toast.error(error?.response?.data?.message || "Failed to log out.")
     }
   }
 

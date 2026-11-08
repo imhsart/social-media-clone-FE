@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Search, SquarePen, Users, MessageCircle, Bell, ChevronDown } from "lucide-react"
+import { SquarePen, Users, MessageCircle, Bell, ChevronDown } from "lucide-react"
 import defaultDp from "../assets/default_profile_picture.png"
 import { useSelector } from "react-redux"
 import { Link, useNavigate } from "react-router-dom"
@@ -8,6 +8,7 @@ import navbarLogo from "../assets/samyogah_logo.png"
 import toast from "react-hot-toast"
 import { useDispatch } from "react-redux"
 import { resetUser } from "../redux/slices/UserSlice"
+import UserSearch from "./UserSearch"
 const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 const Navbar = () => {
@@ -31,7 +32,7 @@ const Navbar = () => {
     }
     catch(error){
       console.log(error)
-      toast.error(error.response.data.message || "Failed to log out.")
+      toast.error(error?.response?.data?.message || "Failed to log out.")
     }
   }
 
@@ -44,16 +45,8 @@ const Navbar = () => {
           className="block h-9 w-auto max-w-full object-contain"
         />
       </Link>
-      <div className="relative w-full max-w-md min-w-0">
-        <Search
-          size={18}
-          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary"
-        />
-        <input 
-          type="text"
-          placeholder="Search for people..."
-          className="w-full rounded-full border border-line bg-surface py-2.5 pl-11 pr-4 text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-accent"
-        />
+      <div className="w-full max-w-md min-w-0">
+        <UserSearch />        
       </div>
 
       <div className="flex items-center gap-4 md:gap-6 lg:gap-7 pl-3">

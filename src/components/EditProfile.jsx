@@ -41,7 +41,7 @@ const EditProfile = ({isOpen, onClose, userData}) => {
     }
     catch(error){
       console.log(error)
-      toast.error(error.response.data.message || "Profile update failed. Please try again.")
+      toast.error(error?.response?.data?.message || "Profile update failed. Please try again.")
     }
     finally{
       setSavingProfile(false)
