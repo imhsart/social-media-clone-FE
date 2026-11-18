@@ -1,8 +1,20 @@
-import { Outlet } from "react-router-dom"
+import { useEffect } from "react"
+import { Outlet, useLocation } from "react-router-dom"
+import { useDispatch } from "react-redux"
 import Sidebar from "../components/Sidebar"
 import Navbar from "../components/Navbar"
+import { clearViewedProfile } from "../redux/slices/viewedProfileSlice"
 
 const HomeLayout = () => {
+  const { pathname } = useLocation()
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    if(!pathname.startsWith("/user/")){
+      dispatch(clearViewedProfile())
+    }
+  }, [pathname, dispatch])
+  
   return (
     <div className="font-mono">
       <Sidebar />

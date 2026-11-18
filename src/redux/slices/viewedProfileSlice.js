@@ -50,7 +50,11 @@ const viewedProfileSlice = createSlice({
       const i = state.items.findIndex(p => p._id === payload._id)
       if( i!== -1) state.items[i] = payload
     },
-    clearViewedProfile: () => initialState
+    clearViewedProfile: () => initialState,
+    viewedPostCommentsChanged: (state, { payload: { postId, delta } }) => {
+      const post = state.items.find(p => p._id === postId)
+      if(post) post.commentsCount = Math.max((post.commentsCount ?? 0) + delta, 0)
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -89,5 +93,5 @@ const viewedProfileSlice = createSlice({
 })
 
 export { fetchViewedPosts }
-export const { viewedPostUpdated, clearViewedProfile } = viewedProfileSlice.actions
+export const { viewedPostUpdated, clearViewedProfile, viewedPostCommentsChanged } = viewedProfileSlice.actions
 export default viewedProfileSlice.reducer

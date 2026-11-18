@@ -7,8 +7,9 @@ import defaultDp from "../assets/default_profile_picture.png"
 import DefaultPost from "../assets/default_post.png"
 import PostMenu from "./PostMenu"
 import LikesModal from "./LikesModal"
-import { postUpdated } from "../redux/slices/PostsSlice"
-import { viewedPostUpdated } from "../redux/slices/viewedProfileSlice"
+import { postUpdated, postCommentsChanged } from "../redux/slices/PostsSlice"
+import { viewedPostUpdated, viewedPostCommentsChanged } from "../redux/slices/viewedProfileSlice"
+import CommentsSheet from "./CommentsSheet"
 const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 const getPoster = (url) => url?.replace(/\.[^./]+$/, ".jpg")
@@ -51,9 +52,10 @@ const ActionButton = ({ icon: Icon, label, count, active = false, activeClass = 
   )
 }
 
-const PostCard = ({ post, ref, onCommentClick, isMenuOpen = false, onMenuOpenChange }) => {
+const PostCard = ({ post, ref, isMenuOpen = false, onMenuOpenChange }) => {
   const dispatch = useDispatch()
   const [showLikes, setShowLikes] = useState(false)
+  const [showComments, setShowComments] = useState(false)
   const { authorId: author, media } = post
   const isVideo = media?.resourceType === "video"
   const hasMedia = Boolean(media?.url)
@@ -90,6 +92,11 @@ const PostCard = ({ post, ref, onCommentClick, isMenuOpen = false, onMenuOpenCha
     finally{
       isPending.current = false
     }
+  }
+
+  const adjustCommentCount = (delta) => {
+    const payload = { postId: post._id, delta }
+    dispatch(post.isOwnPost ? postCommentsChanged(payload) : viewedPostCommentsChanged(payload))
   }
 
   async function handleSave(){
@@ -172,7 +179,7 @@ const PostCard = ({ post, ref, onCommentClick, isMenuOpen = false, onMenuOpenCha
               icon={MessageCircle}
               label="View comments"
               count={post.commentsCount}
-              onClick={() => onCommentClick?.(post)}
+              onClick={() => setShowComments(true)}
               />
           </div>
           <ActionButton
@@ -192,6 +199,7 @@ const PostCard = ({ post, ref, onCommentClick, isMenuOpen = false, onMenuOpenCha
         )}
       </footer>
       {showLikes && <LikesModal postId={post._id} onClose={() => setShowLikes(false)} />}
+      {showComments && <CommentsSheet postId={post._id} isPostOwner={post.isPostOwner} onClose={() => setShowComments(false)} onCountChange={adjustCommentCount} />}
     </article>
   )
 }

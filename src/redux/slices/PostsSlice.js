@@ -49,7 +49,11 @@ const postsSlice = createSlice({
       const i = state.items.findIndex((p) => p._id === payload._id)
       if(i !== -1) state.items[i] = payload
     },
-    postDeleted: (state, { payload: postId }) => { state.items = state.items.filter((p) => p._id !== postId)}
+    postDeleted: (state, { payload: postId }) => { state.items = state.items.filter((p) => p._id !== postId)},
+    postCommentsChanged: (state, { payload: { postId, delta } }) => {
+      const post = state.items.find(p => p._id === postId)
+      if(post) post.commentsCount = Math.max((post.commentsCount ?? 0) + delta, 0)
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -77,5 +81,5 @@ const postsSlice = createSlice({
 })
 
 export { fetchAllPosts }
-export const { postAdded, postUpdated, postDeleted } = postsSlice.actions
+export const { postAdded, postUpdated, postDeleted, postCommentsChanged } = postsSlice.actions
 export default postsSlice.reducer

@@ -9,4 +9,9 @@
   --color-accent: #C94E4E;
   --color-accent-soft: #713045;
   --color-cream: #FFF7EB;
+  --animate-sheet-up: sheet-up 0.25s ease-out;
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
 }
