@@ -24,8 +24,6 @@ const EditPostModal = ({ post, onClose }) => {
       return
     }
 
-    //mentions updation logic to implement
-
     if(!post.media?.url && !trimmed){
       toast.error("A post without media needs a caption.")
       return

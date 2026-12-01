@@ -59,7 +59,7 @@ const CommentRow = ({ comment, isReply = false, parentAuthorId = null, isPostOwn
         {!isDeleted && (
           <button
             onClick={onLike}
-            aria-label={comment.isLiked ? "Unlike comment" : "Like commen"}
+            aria-label={comment.isLiked ? "Unlike comment" : "Like comment"}
             aria-pressed={comment.isLiked}
             className={`flex shrink-0 cursor-pointer flex-col items-center gap-0.5 self-start pt-1 text-xs transition-colors ${comment.isLiked ? "text-accent" : "text-text-secondary hover:text-text-primary"}`}
           >

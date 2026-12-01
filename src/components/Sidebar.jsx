@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom"
 import { Home, Compass, Bell, MessageCircle, Bookmark, Users, CircleUserRound, LogOut } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import axios from "axios"
 import toast from "react-hot-toast"
 import { useDispatch } from "react-redux"
@@ -22,6 +23,7 @@ const bottomBarItems = navItems.filter(item => (
 
 const Sidebar = () => {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
 
   async function handleLogout(){
     const confirmLogout = window.confirm("Do you want to log out?")

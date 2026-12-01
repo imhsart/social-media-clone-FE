@@ -1,15 +1,13 @@
 import { useEffect, useRef } from "react"
 import toast from "react-hot-toast"
-import { ImageOff, Play } from "lucide-react"
+import { ImageOff } from "lucide-react"
 import LoadingSpinner from "./LoadingSpinner"
-import DefaultPost from "../assets/default_post.png"
-import { Link } from "react-router-dom"
+import PostTile from "./PostTile"
 import usePostsSource from "../hooks/usePostsSource"
 
 const ProfilePosts = ({ userId }) => {
   const { items, page, hasMore, error, status, isPrivate, load } = usePostsSource(userId)
   const sentinelRef = useRef(null)
-  const getPoster = (url) => url?.replace(/\.[^./]+$/, ".jpg")
   const canLoadMore = hasMore && status === "succeeded"
 
   //inital fetch
@@ -93,22 +91,11 @@ const ProfilePosts = ({ userId }) => {
     <div className="w-full">
       <div className="grid grid-cols-4 gap-1">
         {items.map((item) => (
-          <Link
+          <PostTile
             key={item._id}
+            post={item}
             to={`/user/${userId}/posts/${item._id}`}
-            className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-lg bg-surface border border-line"
-          >
-            <img
-              src={item?.media?.resourceType === "video" ? getPoster(item.media.url) : item?.media?.url || DefaultPost}
-              alt="post"
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-            {item?.media?.resourceType === "video" && (
-              <Play size={16} className="absolute right-2 top-2 text-cream" />
-            )}
-            <div className="absolute inset-0 bg-bg/0 group-hover:bg-bg/30 transition-colors" />
-          </Link>
+          />
         ))}
       </div>
 

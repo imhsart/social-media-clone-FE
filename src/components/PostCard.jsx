@@ -2,6 +2,7 @@ import { useRef, useState } from "react"
 import { useDispatch } from "react-redux"
 import { Heart, MessageCircle, Bookmark } from "lucide-react"
 import axios from "axios"
+import { Link } from "react-router-dom"
 import toast from "react-hot-toast"
 import defaultDp from "../assets/default_profile_picture.png"
 import DefaultPost from "../assets/default_post.png"
@@ -59,6 +60,7 @@ const PostCard = ({ post, ref, isMenuOpen = false, onMenuOpenChange }) => {
   const { authorId: author, media } = post
   const isVideo = media?.resourceType === "video"
   const hasMedia = Boolean(media?.url)
+  const profilePath = post.isOwnPost ? "/profile" : `/user/${author._id}`
 
   //to allow one in-flight request at a time
   const isPending = useRef(false)
@@ -124,13 +126,17 @@ const PostCard = ({ post, ref, isMenuOpen = false, onMenuOpenChange }) => {
       ref={ref}
       className="scroll-mt-32 md:scroll-mt-36 overflow-hidden rounded-2xl bg-surface font-mono text-text-primary"
     >
-      <header className="flex items-start gap-3 px-4 py-3">  
+      <header className="flex items-center gap-3 px-4 py-3">  
+        <Link to={profilePath} className="flex min-w-0 items-center gap-3">
         <img 
           src={author.displayPicture || defaultDp}
           alt={`${author.username}'s profile picture`}
-          className="h-8 w-8 rounded-full object-cover"
-        />
-        <span className="text-sm font-medium text-text-primary">{author.username}</span>
+          className="h-8 w-8 shrink-0 rounded-full object-cover"
+          />
+        <span className="truncate text-sm font-medium text-text-primary hover:underline">
+          {author.username}
+        </span>
+        </Link>
         { post.isOwnPost && (
           <div className="ml-auto text-text-secondary">
             <PostMenu post={post} isOpen={isMenuOpen} onOpenChange={onMenuOpenChange} /> 
@@ -199,7 +205,7 @@ const PostCard = ({ post, ref, isMenuOpen = false, onMenuOpenChange }) => {
         )}
       </footer>
       {showLikes && <LikesModal postId={post._id} onClose={() => setShowLikes(false)} />}
-      {showComments && <CommentsSheet postId={post._id} isPostOwner={post.isPostOwner} onClose={() => setShowComments(false)} onCountChange={adjustCommentCount} />}
+      {showComments && <CommentsSheet postId={post._id} isPostOwner={post.isOwnPost} onClose={() => setShowComments(false)} onCountChange={adjustCommentCount} />}
     </article>
   )
 }

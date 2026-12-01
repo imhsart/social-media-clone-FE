@@ -284,7 +284,7 @@ const CommentsSheet = ({ postId, isPostOwner = false, onClose, onCountChange }) 
               <span>Replying to <span className="text-accent">@{replyTarget.username}</span></span>
               <button 
                 onClick={() => setReplyTarget(null)}
-                aria-level="Cancel reply"
+                aria-label="Cancel reply"
                 className="cursor-pointer hover:text-text-primary"
               >
                 <X size={14} />
