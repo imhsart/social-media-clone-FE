@@ -13,6 +13,7 @@ import { Toaster } from "react-hot-toast"
 import { fetchCurrentUser } from "./redux/slices/UserSlice"
 import { useDispatch } from "react-redux"
 import ViewPosts from "./pages/ViewPosts"
+import SavedPosts from "./pages/SavedPosts"
 
 const App = () => {
   const dispatch = useDispatch()
@@ -36,6 +37,7 @@ const App = () => {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/user/:userId" element={<ProfilePage />} />
             <Route path="/user/:userId/posts/:postId" element={<ViewPosts />} />
+            <Route path="/saved" element={<SavedPosts />} />
           </Route>
           <Route path="/complete-profile" element={<CompleteProfile />} />
         </Route>

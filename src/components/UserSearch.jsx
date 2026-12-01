@@ -1,50 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
 import { Search } from "lucide-react";
 import LoadingSpinner from "./LoadingSpinner";
 import UserListItem from "./UserListItem";
-import useDebounce from "../hooks/useDebounce";
-const backendUrl = import.meta.env.VITE_BACKEND_URL
+import useUserSearch from "../hooks/useUserSearch";
 
 const UserSearch = () => {
   const [query, setQuery] = useState("")
-  const [results, setResults] = useState([])
-  const [status, setStatus] = useState("idle")
   const [open, setOpen] = useState(false)
   const wrapRef = useRef(null)
-
-  const trimmed = query.trim()
-  const debounced = useDebounce(trimmed, 300)
-  const isTyping = trimmed !== debounced
-
-  useEffect(() => {
-    if(!debounced){
-      setResults([])
-      setStatus("idle")
-      return
-    }
-
-    const controller = new AbortController()
-    async function search(){
-      setStatus("loading")
-      try{
-        const res = await axios.get(`${backendUrl}/auth/search`, { 
-          params: { q: debounced },
-          withCredentials: true,
-          signal: controller.signal
-        })
-        setResults(res.data.data)
-        setStatus("succeeded")
-      }
-      catch(error){
-        if(axios.isCancel(error)) return
-        setStatus("failed")
-      }
-    }
-    search()
-    
-    return () => controller.abort()
-  }, [debounced])
+  const { results, status, isLoading, hasQuery } = useUserSearch(query)
 
   useEffect(() => {
     if(!open) return
@@ -69,8 +33,7 @@ const UserSearch = () => {
     setQuery("")
   }
 
-  const showDropdown = open && trimmed.length > 0
-  const isLoading = isTyping || status === "loading"
+  const showDropdown = open && hasQuery
 
   return (
     <div ref={wrapRef} className="relative w-full max-w-full">
