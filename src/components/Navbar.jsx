@@ -9,11 +9,13 @@ import toast from "react-hot-toast"
 import { useDispatch } from "react-redux"
 import { resetUser } from "../redux/slices/UserSlice"
 import UserSearch from "./UserSearch"
+import CreatePostModal from "./CreatePostModal"
 const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 const Navbar = () => {
   const { data: userData } = useSelector(state => state.user)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [showCreate, setShowCreate] = useState(false)
   const navigate = useNavigate()
   const dispatch = useDispatch()
 
@@ -52,6 +54,7 @@ const Navbar = () => {
       <div className="flex items-center gap-4 md:gap-6 lg:gap-7 pl-3">
         <button
           aria-label="Create post"
+          onClick={() => setShowCreate(true)}
           className="text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
         >
           <SquarePen size={22} strokeWidth={1.75} />
@@ -144,6 +147,7 @@ const Navbar = () => {
             />
           )}
       </div>
+      {showCreate && <CreatePostModal onClose={() => setShowCreate(false)} />}
     </header>
   )
 }

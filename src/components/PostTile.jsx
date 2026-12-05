@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Play, AlignLeft } from "lucide-react";
+import renderCaption from "../utils/renderCaption";
 
 const getPoster = (url) => url?.replace(/\.[^./]+$/, ".jpg")
 
@@ -26,7 +27,7 @@ const PostTile = ({ post, to }) => {
       ) : (
         <>
           <p className="line-clamp-5 break-words py-2.5 px-3 text-[11px] leading-snug text-text-primary/90 sm:line-clamp-8 sm:p-3 sm:text-xs">
-            {caption}
+            {renderCaption(caption)}
           </p>
           <AlignLeft size={14} className="absolute bottom-2 right-2 text-text-secondary" />
         </>

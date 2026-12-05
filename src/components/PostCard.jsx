@@ -11,6 +11,8 @@ import LikesModal from "./LikesModal"
 import { postUpdated, postCommentsChanged } from "../redux/slices/PostsSlice"
 import { viewedPostUpdated, viewedPostCommentsChanged } from "../redux/slices/viewedProfileSlice"
 import CommentsSheet from "./CommentsSheet"
+import renderCaption from "../utils/renderCaption"
+import PostMentions from "./PostMentions"
 const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 const getPoster = (url) => url?.replace(/\.[^./]+$/, ".jpg")
@@ -19,14 +21,6 @@ const formatCount = (n=0) => {
   if(n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`
   if(n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, "")}K`
   return String(n)
-}
-
-const renderCaption = (caption) => {
-  return caption.split(/(#\w+)/g).map((part, i) => 
-    i % 2 === 1
-      ? <span key={i} className="text-accent">{part}</span>
-      : part
-  )
 }
 
 const ActionButton = ({ icon: Icon, label, count, active = false, activeClass = "", onClick, onCountClick }) => {
@@ -196,6 +190,7 @@ const PostCard = ({ post, ref, isMenuOpen = false, onMenuOpenChange }) => {
             onClick={handleSave}
           />
         </div>
+        <PostMentions mentions={post.mentions} />
         {hasMedia && post.caption && (
           <p className="mt-3 whitespace-pre-wrap break-words text-sm text-text-primary/90">
             <span className="mr-2 font-semibold text-text-primary">{author.username}</span>
