@@ -33,6 +33,11 @@ const userSlice = createSlice({
     },
     updateProfile: (state, action) => {
       state.data = {...state.data, ...action.payload}
+    },
+    followingCountChanged: (state, { payload: delta }) => {
+      if(state.data){
+        state.data.followingCount = Math.max((state.data.followingCount ?? 0) + delta, 0)
+      }
     }
   },
   extraReducers: (builder) => {
@@ -55,5 +60,5 @@ const userSlice = createSlice({
 })
 
 export { fetchCurrentUser }
-export const { resetUser, updateDp, updateProfile } = userSlice.actions
+export const { resetUser, updateDp, updateProfile, followingCountChanged } = userSlice.actions
 export default userSlice.reducer

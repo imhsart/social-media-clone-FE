@@ -10,6 +10,7 @@ import ProfilePosts from "../components/ProfilePosts"
 import { useParams } from "react-router-dom"
 import LoadingSpinner from "../components/LoadingSpinner"
 import { clearViewedProfile } from "../redux/slices/viewedProfileSlice"
+import UserListModal from "../components/UserListModal"
 const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 const ProfilePage = () => {
@@ -17,6 +18,7 @@ const ProfilePage = () => {
   const dispatch = useDispatch()
   const [showEditModal, setShowEditModal] = useState(false)
   const [isImageUploading, setIsImageUploading] = useState(false)
+  const [openList, setOpenList] = useState(null)
   const [imgPreview, setImgPreview] = useState(null)
   const { userId: paramId } = useParams()
   const isOwn = !paramId || paramId === me.userId
@@ -57,13 +59,13 @@ const ProfilePage = () => {
       </div>
     )
   }
-
+  const canViewLists = isOwn || userData.isProfilePublic || userData.isFollowedByMe
   const fullName = [userData.firstName, userData.lastName].filter(Boolean).join(" ")
 
   const stats = [
     { label: "Posts", value: userData.postCount },
-    { label: "Followers", value: userData.followersCount },
-    { label: "Following", value: userData.followingCount },
+    { label: "Followers", value: userData.followersCount, list: "followers" },
+    { label: "Following", value: userData.followingCount, list: "following" },
   ]
 
   function formatJoinDate(dateString){
@@ -222,19 +224,23 @@ const ProfilePage = () => {
 
       {/* Stat bubbles */}
       <div className="px-4 md:px-8 mt-5 flex gap-3 md:gap-4">
-        {stats.map(({ label, value }) => (
-          <div
-            key={label}
-            className="flex-1 md:flex-none md:min-w-32 rounded-2xl bg-surface border border-line px-4 py-3 md:py-4 flex flex-col items-center gap-1 hover:border-accent-soft hover:-translate-y-0.5 transition-all transition-colors"
-          >
-            <span className="text-xl md:text-2xl font-semibold text-accent">
-              {value}
-            </span>
-            <span className="text-xs md:text-sm text-text-secondary">
-              {label}
-            </span>
-          </div>
-        ))}
+        {stats.map(({ label, value, list }) => {
+          const content = (
+            <>
+              <span className="text-xl md:text-2xl font-semibold text-accent">{value}</span>
+              <span className="text-xs md:text-sm text-text-secondary">{label}</span>
+            </>
+          )
+          const bubbleClass = "flex-1 md:flex-none md:min-w-32 rounded-2xl bg-surface border border-line px-4 py-3 md:py-4 flex flex-col items-center gap-1 hover:border-accent-soft hover:-translate-y-0.5 transition-all"
+
+          return list && canViewLists ? (
+            <button key={label} onClick={() => setOpenList(list)} className={`${bubbleClass} cursor-pointer`}>
+              {content}
+            </button>
+          ) : (
+            <div key={label} className={bubbleClass}>{content}</div>
+          )
+        })}
       </div>
 
       {/* Bio */}
@@ -267,6 +273,14 @@ const ProfilePage = () => {
           userData={userData}
           onClose={() => setShowEditModal(false)}
           isOpen={showEditModal}
+        />
+      )}
+      {openList && (
+        <UserListModal
+          title={openList === "followers" ? "Followers" : "Following"}
+          url={`${backendUrl}/post/${profileId}/${openList}`}
+          emptyText={openList === "followers" ? "No followers yet." : "Not following anyone yet."}
+          onClose={() => setOpenList(null)}
         />
       )}
     </div>

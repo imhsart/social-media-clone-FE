@@ -1,8 +1,10 @@
 import { createPortal } from "react-dom"
+import useBodyScrollLock from "../hooks/useBodyScrollLock"
 import { useEffect } from "react"
 
 //rendering in a portal so the card's overflow style can't clip it
 const Modal = ({ title, onClose, locked, children }) => {
+  useBodyScrollLock()
 
   useEffect(() => {
     const onKey = (e) => {

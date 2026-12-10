@@ -23,8 +23,8 @@ const ViewPosts = () => {
 
   //inital fetch
   useEffect(() => {
-    load()
-  }, [load])
+    if(status === "idle") load()
+  }, [load, status])
 
   //reset scroll tracking when the selected post changes
   useEffect(() => {
