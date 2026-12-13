@@ -4,7 +4,7 @@ import defaultDp from "../assets/default_profile_picture.png"
 import FollowButton from "./FollowButton";
 
 
-const UserListItem = ({ user, onNavigate, showFollow = false }) => {
+const UserListItem = ({ user, onNavigate, showFollow = false, replace = false }) => {
   const myId = useSelector(state => state.user.data?.userId)
   const isSelf = user._id === myId
   const to = isSelf ? "/profile" : `/user/${user._id}`
@@ -14,6 +14,7 @@ const UserListItem = ({ user, onNavigate, showFollow = false }) => {
     <div className="flex items-center gap-3 px-3 py-2 transition-colors hover:bg-surface">
       <Link
         to={to}
+        replace={replace}
         onClick={onNavigate}
         className="flex min-w-0 flex-1 items-center gap-3"
       >

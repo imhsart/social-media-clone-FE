@@ -8,6 +8,7 @@ import Modal from "./Modal";
 import useComments from "../hooks/useComments";
 import defaultDp from "../assets/default_profile_picture.png"
 import useBodyScrollLock from "../hooks/useBodyScrollLock";
+import useBackToClose from "../hooks/useBackToClose";
 
 const COMMENT_LIMIT = 200
 
@@ -62,6 +63,7 @@ const CommentsSheet = ({ postId, isPostOwner = false, onClose, onCountChange }) 
   const visibleComments = comments.filter(c => !(c.isDeleted && c.replyCount === 0))
   
   useBodyScrollLock()
+  useBackToClose(onClose)
 
   useEffect(() => {
     const onKey = (e) => { if(e.key === "Escape" && !deleteTarget) onClose() }

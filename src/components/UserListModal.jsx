@@ -22,11 +22,11 @@ const UserListModal = ({ title, url, emptyText = "No users yet.", onClose }) => 
   }, [canLoadMore, loadMore])
 
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal title={title} onClose={onClose} sheet>
       <h2 className="mb-3 text-base font-semibold">{title}</h2>
-      <div className="-mx-2 max-h-[60vh] overflow-y-auto">
+      <div className="-mx-2 max-h-[60dvh] overflow-y-auto">
         {users.map(user => (
-          <UserListItem key={user._id} user={user} onNavigate={onClose} showFollow />
+          <UserListItem key={user._id} user={user} onNavigate={onClose} showFollow replace />
         ))}
         {status === "succeeded" && users.length === 0 && (
           <p className="py-6 text-center text-sm text-text-secondary">{emptyText}</p>

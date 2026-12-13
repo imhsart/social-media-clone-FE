@@ -278,7 +278,7 @@ const ProfilePage = () => {
       {openList && (
         <UserListModal
           title={openList === "followers" ? "Followers" : "Following"}
-          url={`${backendUrl}/post/${profileId}/${openList}`}
+          url={`${backendUrl}/auth/${profileId}/${openList}`}
           emptyText={openList === "followers" ? "No followers yet." : "Not following anyone yet."}
           onClose={() => setOpenList(null)}
         />

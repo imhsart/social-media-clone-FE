@@ -25,7 +25,7 @@ const CommentRow = ({ comment, isReply = false, parentAuthorId = null, isPostOwn
 
   return (
     <div className="flex gap-3">
-      {profilePath ? <Link to={profilePath} onClick={onNavigate}>{avatar}</Link> : avatar}
+      {profilePath ? <Link to={profilePath} onClick={onNavigate} replace>{avatar}</Link> : avatar}
 
       <div className="min-w-0 flex-1">
         <p className="text-sm">
@@ -33,6 +33,7 @@ const CommentRow = ({ comment, isReply = false, parentAuthorId = null, isPostOwn
             <Link 
               to={profilePath}
               onClick={onNavigate}
+              replace
               className="mr-2 font-semibold text-text-primary hover:underline"
             >
               {author.username}
